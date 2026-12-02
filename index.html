@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Decision AI — CSE 5 Crash Course</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-hover: #1a2338;
+      --border: #26314a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 32px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .brand h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .badge {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 16px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { background: var(--panel-hover); color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.12));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .tab-num { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+    .tab-title { font-size: 1.05rem; font-weight: 700; }
+
+    .view { display: none; flex: 1; }
+    .view.active { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+
+    .controls, .stage {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .controls h2 { font-size: 1.1rem; margin-bottom: 18px; color: var(--text); }
+    .control-group { margin-bottom: 20px; }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pill-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      border-color: var(--accent);
+    }
+    .action-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-success { background: var(--green); color: #052e16; }
+    .btn-neutral { background: var(--border); color: var(--text); margin-top: 8px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .toggle-list { display: flex; flex-direction: column; gap: 10px; }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .stage-title { font-size: 1.2rem; font-weight: 700; }
+    .kpi-strip { display: flex; gap: 14px; }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-align: right;
+    }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    canvas {
+      width: 100%;
+      height: 360px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: crosshair;
+    }
+
+    .inspector-bar {
+      margin-top: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .inspector-bar strong { color: var(--text); }
+
+    /* Causal 4-Quadrant Visual */
+    .quad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    .quad-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+    .quad-card.targeted {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .quad-card.wasted {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .quad-card.dimmed { opacity: 0.45; }
+    .quad-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .quad-name { font-size: 1.05rem; font-weight: 700; }
+    .quad-tag { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .quad-metric { font-size: 1.6rem; font-weight: 800; margin: 8px 0; }
+    .quad-desc { font-size: 0.85rem; color: var(--muted); }
+
+    footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Business Decision <span>AI</span> — Interactive Visual Lab</h1>
+    </div>
+    <div class="badge">CSE 5: Principles of AI</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">
+      <div class="tab-num">Pillar 01 • Future Prediction</div>
+      <div class="tab-title">Time Series Forecasting</div>
+    </button>
+    <button class="tab-btn" onclick="switchTab(1)">
+      <div class="tab-num">Pillar 02 • Risk &amp; Fraud</div>
+      <div class="tab-title">Unsupervised Anomaly Detection</div>
+    </button>
+    <button class="tab-btn" onclick="switchTab(2)">
+      <div class="tab-num">Pillar 03 • Smart Marketing</div>
+      <div class="tab-title">Causal AI &amp; Uplift Modeling</div>
+    </button>
+  </div>
+
+  <!-- VIEW 1: TIME SERIES -->
+  <section id="view-0" class="view active">
+    <div class="controls">
+      <h2>Forecast Controls</h2>
+      <div class="control-group">
+        <div class="control-label"><span>Business Pattern</span></div>
+        <div class="btn-row">
+          <button class="pill-btn active" id="ts-saas" onclick="setTsMode('saas')">Steady SaaS</button>
+          <button class="pill-btn" id="ts-retail" onclick="setTsMode('retail')">Holiday Retail</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Forecast Horizon</span>
+          <span id="horizon-val" style="color: var(--accent);">+6 Months</span>
+        </div>
+        <input type="range" id="horizon-slider" min="1" max="12" value="6" oninput="updateTs()" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label"><span>AI Decomposition Layers</span></div>
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span><i class="dot" style="background: var(--yellow);"></i>Long-Term Trend</span>
+            <input type="checkbox" id="chk-trend" checked onchange="updateTs()" />
+          </label>
+          <label class="toggle-item">
+            <span><i class="dot" style="background: var(--purple);"></i>Seasonal Wave (Centered)</span>
+            <input type="checkbox" id="chk-season-only" onchange="updateTs()" />
+          </label>
+          <label class="toggle-item">
+            <span><i class="dot" style="background: var(--accent);"></i>Actual + Forecast Revenue</span>
+            <input type="checkbox" id="chk-total" checked onchange="updateTs()" />
+          </label>
+          <label class="toggle-item">
+            <span><i class="dot" style="background: var(--green);"></i>95% Uncertainty Cone</span>
+            <input type="checkbox" id="chk-cone" checked onchange="updateTs()" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-header">
+        <div class="stage-title">Monthly Revenue Forecast ($K)</div>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-val" id="ts-pred" style="color: var(--accent);">$158K</div>
+            <div class="kpi-sub">Predicted Peak</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" id="ts-buffer" style="color: var(--green);">±$21K</div>
+            <div class="kpi-sub">Max Cone Buffer</div>
+          </div>
+        </div>
+      </div>
+      <canvas id="tsCanvas" width="820" height="360"></canvas>
+      <div class="inspector-bar">
+        <span><strong>Models (ARIMA / Prophet):</strong> Decompose historical revenue into Trend + Seasonality + Uncertainty.</span>
+        <span style="color: var(--accent); font-weight: 600;">Jan–Dec History → Future Forecast</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ANOMALY DETECTION -->
+  <section id="view-1" class="view">
+    <div class="controls">
+      <h2>Isolation Forest Controls</h2>
+      <div class="control-group">
+        <div class="control-label"><span>Live Transaction Stream</span></div>
+        <button class="action-btn btn-danger" onclick="injectFraud()">⚡ Inject Fraud Burst</button>
+        <button class="action-btn btn-neutral" onclick="resetAnomaly()">Reset Normal Traffic</button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>Max Splits Threshold</span>
+          <span id="sens-val" style="color: var(--accent);">≤ 4 Splits</span>
+        </div>
+        <input type="range" id="sens-slider" min="2" max="6" value="4" oninput="recomputeIsolationForest()" />
+      </div>
+
+      <div class="control-group">
+        <div class="toggle-list">
+          <div class="toggle-item">
+            <span><i class="dot" style="background: var(--green);"></i>Normal Cluster (Dense)</span>
+            <strong id="norm-count">45</strong>
+          </div>
+          <div class="toggle-item">
+            <span><i class="dot" style="background: var(--red);"></i>Flagged Outliers</span>
+            <strong id="fraud-count" style="color: var(--red);">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-header">
+        <div class="stage-title">Real Isolation Forest (Log-Scaled Behavioral Space)</div>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-val" id="anom-status" style="color: var(--green);">SECURE</div>
+            <div class="kpi-sub">System Status</div>
+          </div>
+        </div>
+      </div>
+      <canvas id="anomCanvas" width="820" height="360"></canvas>
+      <div class="inspector-bar" id="anom-inspector">
+        <span><strong>Click any dot</strong> to inspect its exact average path length across 60 random isolation trees.</span>
+        <span style="color: var(--muted);">Live Tree Splits • Log-Scale Axes</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: CAUSAL AI -->
+  <section id="view-2" class="view">
+    <div class="controls">
+      <h2>Simulated Campaign ($20 Coupon)</h2>
+      <div class="control-group">
+        <div class="control-label"><span>Select AI Targeting Engine</span></div>
+        <button class="action-btn btn-neutral" id="btn-pred-ai" style="border: 2px solid var(--red); margin-bottom: 10px;" onclick="setCausalMode('predictive')">
+          Standard Predictive AI
+        </button>
+        <button class="action-btn btn-success" id="btn-caus-ai" onclick="setCausalMode('causal')">
+          ✨ Causal Uplift AI
+        </button>
+      </div>
+
+      <div class="control-group">
+        <div class="toggle-list">
+          <div class="toggle-item">
+            <span>Simulated Cohort</span>
+            <strong>10,000 Users</strong>
+          </div>
+          <div class="toggle-item">
+            <span>Wasted Coupon Spend</span>
+            <strong id="causal-waste" style="color: var(--red);">$70,000</strong>
+          </div>
+          <div class="toggle-item">
+            <span>Simulated Net Profit</span>
+            <strong id="causal-profit" style="color: var(--green);">$38,000</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-header">
+        <div class="stage-title">Estimated Uplift Segments (10,000 Shoppers)</div>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-val" id="causal-roi" style="color: var(--yellow);">+18% ROI</div>
+            <div class="kpi-sub">Scenario Efficiency</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quad-grid">
+        <div class="quad-card targeted" id="q-persuadable">
+          <div>
+            <div class="quad-top">
+              <span class="quad-name">1. Persuadables</span>
+              <span class="quad-tag" style="background: rgba(16,185,129,0.2); color: var(--green);" id="tag-persuadable">TARGETED</span>
+            </div>
+            <div class="quad-metric">2,500 users</div>
+          </div>
+          <div class="quad-desc">Buy <strong>ONLY if</strong> they receive the $20 coupon. True causal lift.</div>
+        </div>
+
+        <div class="quad-card wasted" id="q-sure">
+          <div>
+            <div class="quad-top">
+              <span class="quad-name">2. Sure Things</span>
+              <span class="quad-tag" style="background: rgba(239,68,68,0.2); color: var(--red);" id="tag-sure">WASTED SPEND</span>
+            </div>
+            <div class="quad-metric">3,500 users</div>
+          </div>
+          <div class="quad-desc">Loyal buyers who would pay full price anyway. Coupons burn margin.</div>
+        </div>
+
+        <div class="quad-card dimmed" id="q-lost">
+          <div>
+            <div class="quad-top">
+              <span class="quad-name">3. Lost Causes</span>
+              <span class="quad-tag" style="background: rgba(148,163,184,0.15); color: var(--muted);">IGNORED</span>
+            </div>
+            <div class="quad-metric">3,000 users</div>
+          </div>
+          <div class="quad-desc">Will not buy with or without a discount.</div>
+        </div>
+
+        <div class="quad-card dimmed" id="q-dogs">
+          <div>
+            <div class="quad-top">
+              <span class="quad-name">4. Sleeping Dogs</span>
+              <span class="quad-tag" style="background: rgba(148,163,184,0.15); color: var(--muted);" id="tag-dogs">IGNORED</span>
+            </div>
+            <div class="quad-metric">1,000 users</div>
+          </div>
+          <div class="quad-desc">Annoyed by promo emails—sending a coupon triggers unsubscribes.</div>
+        </div>
+      </div>
+
+      <div class="inspector-bar" id="causal-bar">
+        <span><strong>Problem:</strong> Predictive AI targets high purchase probability—sending coupons to both Persuadables &amp; Sure Things.</span>
+        <span style="color: var(--red); font-weight: 700;">-$70K Lost to Sure Things</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>CSE 5 Final Project — Interactive AI Crash Course (Built with AI assistance)</span>
+    <span>Correlation ≠ Causation</span>
+  </footer>
+
+  <script>
+    function switchTab(idx) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i === idx));
+      if (idx === 0) updateTs();
+      if (idx === 1) recomputeIsolationForest();
+    }
+
+    // --- TAB 1: TIME SERIES ---
+    let tsMode = 'saas';
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function setTsMode(mode) {
+      tsMode = mode;
+      document.getElementById('ts-saas').classList.toggle('active', mode === 'saas');
+      document.getElementById('ts-retail').classList.toggle('active', mode === 'retail');
+      updateTs();
+    }
+
+    function updateTs() {
+      const horizon = parseInt(document.getElementById('horizon-slider').value);
+      document.getElementById('horizon-val').textContent = `+${horizon} Month${horizon > 1 ? 's' : ''}`;
+      const showTrend = document.getElementById('chk-trend').checked;
+      const showSeasonOnly = document.getElementById('chk-season-only').checked;
+      const showTotal = document.getElementById('chk-total').checked;
+      const showCone = document.getElementById('chk-cone').checked;
+
+      const canvas = document.getElementById('tsCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 60, padR = 30, padT = 30, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const totalMonths = 12 + horizon;
+
+      const minVal = 40, maxVal = 240, rangeVal = maxVal - minVal;
+      const valToY = (v) => padT + plotH - ((v - minVal) / rangeVal) * plotH;
+
+      // Grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const v = maxVal - i * (rangeVal / 4);
+        const y = valToY(v);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px Inter, sans-serif';
+        ctx.fillText(`$${Math.round(v)}K`, 8, y + 4);
+      }
+
+      const getVal = (m) => {
+        const trend = tsMode === 'saas' ? 65 + m * 4.2 : 80 + m * 1.8;
+        const season = tsMode === 'saas'
+          ? Math.sin((m / 12) * Math.PI * 2) * 8
+          : (m % 12 === 10 ? 45 : (m % 12 === 11 ? 75 : Math.sin((m / 12) * Math.PI * 2) * 14));
+        const uncertaintyK = m >= 12 ? (m - 11) * (tsMode === 'retail' ? 4.5 : 2.5) : 0;
+        return {
+          trend,
+          season,
+          seasonCentered: 100 + season, // centered around $100K baseline for visual inspection
+          total: trend + season,
+          uncertaintyK
+        };
+      };
+
+      const pts = [];
+      for (let m = 0; m < totalMonths; m++) {
+        const d = getVal(m);
+        const x = padL + (m / (totalMonths - 1)) * plotW;
+        pts.push({
+          m,
+          x,
+          yTotal: valToY(d.total),
+          yTrend: valToY(d.trend),
+          ySeason: valToY(d.seasonCentered),
+          yUpper: valToY(d.total + d.uncertaintyK),
+          yLower: valToY(d.total - d.uncertaintyK),
+          ...d
+        });
+      }
+
+      // Split line at Dec (Month 12)
+      const splitX = pts[11].x;
+      ctx.strokeStyle = '#475569';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(splitX, padT); ctx.lineTo(splitX, H - padB); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Today (Dec)', splitX - 32, padT - 10);
+
+      // Uncertainty Cone (exact dollar mapping!)
+      if (showCone) {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+        ctx.beginPath();
+        ctx.moveTo(pts[11].x, pts[11].yTotal);
+        for (let m = 12; m < totalMonths; m++) ctx.lineTo(pts[m].x, pts[m].yUpper);
+        for (let m = totalMonths - 1; m >= 12; m--) ctx.lineTo(pts[m].x, pts[m].yLower);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Isolated Seasonal Wave
+      if (showSeasonOnly) {
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.ySeason) : ctx.lineTo(p.x, p.ySeason));
+        ctx.stroke();
+      }
+
+      // Trend Line
+      if (showTrend) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.yTrend) : ctx.lineTo(p.x, p.yTrend));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Actual + Forecast Combined Line
+      if (showTotal) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.yTotal) : ctx.lineTo(p.x, p.yTotal));
+        ctx.stroke();
+
+        pts.forEach((p) => {
+          ctx.fillStyle = p.m <= 11 ? '#38bdf8' : '#10b981';
+          ctx.beginPath();
+          ctx.arc(p.x, p.yTotal, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Real Month Labels (Jan..Dec..Jan..Dec)
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, sans-serif';
+      const step = totalMonths > 18 ? 2 : 1;
+      pts.forEach((p) => {
+        if (p.m % step === 0 || p.m === totalMonths - 1) {
+          const label = monthNames[p.m % 12];
+          ctx.fillText(label, p.x - 10, H - 14);
+        }
+      });
+
+      // Exact matching KPIs
+      const futurePts = pts.slice(12);
+      const peak = Math.max(...futurePts.map(p => p.total));
+      const maxBuffer = futurePts[futurePts.length - 1].uncertaintyK;
+      document.getElementById('ts-pred').textContent = `$${Math.round(peak)}K`;
+      document.getElementById('ts-buffer').textContent = `±$${Math.round(maxBuffer)}K`;
+    }
+
+    // --- TAB 2: REAL ISOLATION FOREST ---
+    let points = [];
+    function initNormalPoints() {
+      points = [];
+      for (let i = 0; i < 45; i++) {
+        // Normal purchases clustered around $25-$180 and 1-35 miles
+        const amt = 25 + Math.random() * 155;
+        const dist = 1.5 + Math.random() * 32;
+        points.push({
+          amt: Math.round(amt),
+          dist: Math.round(dist * 10) / 10,
+          injectedFraud: false,
+          note: 'Standard local purchase inside normal behavioral cluster.'
+        });
+      }
+    }
+    initNormalPoints();
+
+    // Actual recursive random Isolation Tree builder
+    function buildIsolationTree(data, depth, maxDepth) {
+      if (depth >= maxDepth || data.length <= 1) {
+        return { size: data.length, depth };
+      }
+      const feature = Math.random() < 0.5 ? 'amt' : 'dist';
+      let minVal = Infinity, maxVal = -Infinity;
+      for (const p of data) {
+        if (p[feature] < minVal) minVal = p[feature];
+        if (p[feature] > maxVal) maxVal = p[feature];
+      }
+      if (minVal === maxVal) return { size: data.length, depth };
+      const splitVal = minVal + Math.random() * (maxVal - minVal);
+      const left = data.filter(p => p[feature] < splitVal);
+      const right = data.filter(p => p[feature] >= splitVal);
+      return {
+        feature,
+        splitVal,
+        left: buildIsolationTree(left, depth + 1, maxDepth),
+        right: buildIsolationTree(right, depth + 1, maxDepth)
+      };
+    }
+
+    function pathLength(point, tree, currentDepth) {
+      if (tree.size !== undefined) {
+        // Adjustment for unsplit leaf size
+        const c = tree.size > 1 ? 2 * (Math.log(tree.size - 1) + 0.5772) - (2 * (tree.size - 1) / tree.size) : 0;
+        return currentDepth + c;
+      }
+      if (point[tree.feature] < tree.splitVal) {
+        return pathLength(point, tree.left, currentDepth + 1);
+      } else {
+        return pathLength(point, tree.right, currentDepth + 1);
+      }
+    }
+
+    function recomputeIsolationForest() {
+      const numTrees = 60;
+      const maxDepth = 10;
+      const forest = [];
+      for (let t = 0; t < numTrees; t++) {
+        forest.push(buildIsolationTree(points, 0, maxDepth));
+      }
+      const threshold = parseFloat(document.getElementById('sens-slider').value);
+      document.getElementById('sens-val').textContent = `≤ ${threshold} Splits`;
+
+      points.forEach(p => {
+        let totalPath = 0;
+        for (const tree of forest) {
+          totalPath += pathLength(p, tree, 0);
+        }
+        p.avgSplits = +(totalPath / numTrees).toFixed(1);
+        p.isFlagged = p.avgSplits <= threshold;
+      });
+
+      drawAnomaly();
+    }
+
+    function injectFraud() {
+      const frauds = [
+        { amt: 4100, dist: 1800, injectedFraud: true, note: '3:14 AM luxury electronics order 1,800 miles from home IP.' },
+        { amt: 3400, dist: 1450, injectedFraud: true, note: 'Rapid overseas wire transfer immediately after password reset.' },
+        { amt: 2890, dist: 980, injectedFraud: true, note: 'High-value gift card purchase in unvisited city.' },
+        { amt: 4600, dist: 410, injectedFraud: true, note: 'Purchase 35x larger than user historical average.' }
+      ];
+      points = points.filter(p => !p.injectedFraud).concat(frauds);
+      recomputeIsolationForest();
+    }
+
+    function resetAnomaly() {
+      initNormalPoints();
+      document.getElementById('anom-inspector').innerHTML = `<span><strong>Click any dot</strong> to inspect its exact average path length across 60 random isolation trees.</span><span style="color: var(--muted);">Live Tree Splits • Log-Scale Axes</span>`;
+      recomputeIsolationForest();
+    }
+
+    // Log mapping so dense concert crowd is clearly visible & separated
+    function logNorm(val, minV, maxV) {
+      return (Math.log10(Math.max(minV, val)) - Math.log10(minV)) / (Math.log10(maxV) - Math.log10(minV));
+    }
+
+    function drawAnomaly() {
+      const canvas = document.getElementById('anomCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 68, padR = 30, padT = 25, padB = 45;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Log-scale Y-axis ticks ($10, $50, $200, $1000, $5000)
+      const yTicks = [10, 50, 200, 1000, 5000];
+      ctx.strokeStyle = '#1e293b';
+      ctx.font = '12px Inter, sans-serif';
+      yTicks.forEach(val => {
+        const y = padT + plotH - logNorm(val, 10, 6000) * plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(`$${val}`, 12, y + 4);
+      });
+
+      // Log-scale X-axis ticks (1 mi, 10 mi, 50 mi, 300 mi, 2000 mi)
+      const xTicks = [1, 10, 50, 300, 2000];
+      xTicks.forEach(val => {
+        const x = padL + logNorm(val, 1, 2500) * plotW;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(`${val} mi`, x - 14, H - 14);
+      });
+
+      let flaggedCount = 0;
+      let normalCount = 0;
+      points.forEach(p => {
+        const px = padL + logNorm(p.dist, 1, 2500) * plotW;
+        const py = padT + plotH - logNorm(p.amt, 10, 6000) * plotH;
+        p.px = px; p.py = py;
+
+        if (p.isFlagged) {
+          flaggedCount++;
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+          ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+        } else {
+          normalCount++;
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      document.getElementById('norm-count').textContent = normalCount;
+      document.getElementById('fraud-count').textContent = flaggedCount;
+      const statusEl = document.getElementById('anom-status');
+      if (flaggedCount > 0) {
+        statusEl.textContent = `${flaggedCount} BLOCKED`;
+        statusEl.style.color = 'var(--red)';
+      } else {
+        statusEl.textContent = 'SECURE';
+        statusEl.style.color = 'var(--green)';
+      }
+    }
+
+    document.getElementById('anomCanvas').addEventListener('click', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      const scaleX = e.target.width / rect.width;
+      const scaleY = e.target.height / rect.height;
+      const mx = (e.clientX - rect.left) * scaleX;
+      const my = (e.clientY - rect.top) * scaleY;
+
+      let closest = null, minDist = 25;
+      points.forEach(p => {
+        const d = Math.hypot(p.px - mx, p.py - my);
+        if (d < minDist) { minDist = d; closest = p; }
+      });
+
+      if (closest) {
+        const badge = closest.isFlagged
+          ? `<span style="color: var(--red); font-weight: 700;">🚨 BLOCKED (Avg ${closest.avgSplits} splits to isolate)</span>`
+          : `<span style="color: var(--green); font-weight: 700;">✅ APPROVED (Avg ${closest.avgSplits} splits needed)</span>`;
+        document.getElementById('anom-inspector').innerHTML = `
+          <span><strong>$${closest.amt.toLocaleString()} • ${closest.dist} mi:</strong> ${closest.note}</span>
+          ${badge}
+        `;
+      }
+    });
+
+    // --- TAB 3: CAUSAL AI ---
+    function setCausalMode(mode) {
+      const isCausal = mode === 'causal';
+      document.getElementById('btn-pred-ai').style.border = isCausal ? 'none' : '2px solid var(--red)';
+      document.getElementById('btn-caus-ai').style.border = isCausal ? '2px solid var(--green)' : 'none';
+
+      const qSure = document.getElementById('q-sure');
+      const tagSure = document.getElementById('tag-sure');
+      const qDogs = document.getElementById('q-dogs');
+      const tagDogs = document.getElementById('tag-dogs');
+
+      if (isCausal) {
+        qSure.className = 'quad-card dimmed';
+        tagSure.textContent = 'PROTECTED (NO COUPON)';
+        tagSure.style.background = 'rgba(148,163,184,0.15)';
+        tagSure.style.color = 'var(--muted)';
+
+        qDogs.className = 'quad-card dimmed';
+        tagDogs.textContent = 'IGNORED';
+
+        document.getElementById('causal-waste').textContent = '$4,000 (~200 errors)';
+        document.getElementById('causal-waste').style.color = 'var(--green)';
+        document.getElementById('causal-profit').textContent = '$145,000';
+        document.getElementById('causal-roi').textContent = '+280% ROI';
+        document.getElementById('causal-roi').style.color = 'var(--green)';
+        document.getElementById('causal-bar').innerHTML = `
+          <span><strong>Causal Advantage:</strong> Targets ONLY Persuadables (with ~200 estimation errors out of 10k users).</span>
+          <span style="color: var(--green); font-weight: 700;">+$107K Extra Net Profit</span>
+        `;
+      } else {
+        qSure.className = 'quad-card wasted';
+        tagSure.textContent = 'WASTED SPEND';
+        tagSure.style.background = 'rgba(239,68,68,0.2)';
+        tagSure.style.color = 'var(--red)';
+
+        qDogs.className = 'quad-card dimmed';
+        tagDogs.textContent = 'IGNORED';
+
+        document.getElementById('causal-waste').textContent = '$70,000';
+        document.getElementById('causal-waste').style.color = 'var(--red)';
+        document.getElementById('causal-profit').textContent = '$38,000';
+        document.getElementById('causal-roi').textContent = '+18% ROI';
+        document.getElementById('causal-roi').style.color = 'var(--yellow)';
+        document.getElementById('causal-bar').innerHTML = `
+          <span><strong>Problem:</strong> Predictive AI targets high purchase probability—sending coupons to both Persuadables &amp; Sure Things.</span>
+          <span style="color: var(--red); font-weight: 700;">-$70K Lost to Sure Things</span>
+        `;
+      }
+    }
+
+    updateTs();
+    recomputeIsolationForest();
+  </script>
+</body>
+</html>
